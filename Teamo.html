@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Para Anna Laura Corrêa Lopes</title>
+    <link rel="icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='0.9em'%20font-size='90'%20text-anchor='middle'%20x='50'%20fill='%23ff6fa3'%3E%F0%9F%92%95%F0%9F%92%95%3C/text%3E%3C/svg%3E">
+    <link rel="shortcut icon" href="data:image/svg+xml;utf8,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Ctext%20y='0.9em'%20font-size='90'%20text-anchor='middle'%20x='50'%20fill='%23ff6fa3'%3E%F0%9F%92%95%F0%9F%92%95%3C/text%3E%3C/svg%3E">
+    <meta name="theme-color" content="#ff6fa3">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .romantic-font { font-family: 'Dancing Script', cursive; }
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        
+        #hearts-container { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 40; }
+        .heart {
+            position: absolute;
+            bottom: -60px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(135deg, #ff7eb3 0%, #ff65a3 100%);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 9999px;
+            font-weight: 600;
+            box-shadow: 0 6px 18px rgba(255,82,129,0.18);
+            transform: translateY(0) rotate(0deg);
+            will-change: transform, opacity;
+            white-space: nowrap;
+        }
+        .heart .icon { font-size: 16px; line-height: 1; }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(0.95) rotate(-10deg); opacity: 0; }
+            10% { opacity: 1; }
+            50% { transform: translateY(-40vh) scale(1.05) rotate(10deg); }
+            100% { transform: translateY(-120vh) scale(1.1) rotate(20deg); opacity: 0; }
+        }
+    </style>
+</head>
+<body class="bg-pink-100 min-h-screen flex items-center justify-center p-4">
+
+    <div class="max-w-md w-full glass rounded-3xl shadow-2xl p-8 text-center space-y-6">
+        
+        <div>
+            <span id="day-number" class="bg-pink-500 text-white px-4 py-1 rounded-full text-sm font-bold uppercase tracking-widest">
+                Dia #--
+            </span>
+            <h1 class="romantic-font text-4xl text-pink-600 mt-4">365 Motivos para te Amar</h1>
+        </div>
+
+        <div class="py-6">
+            <p id="daily-message" class="text-gray-700 text-xl italic leading-relaxed">
+                "Carregando meu motivo favorito..."
+            </p>
+        </div>
+
+        <div class="flex items-center justify-center space-x-2">
+            <div class="h-px bg-pink-300 w-full"></div>
+            <span class="text-pink-500 text-2xl">❤️</span>
+            <div class="h-px bg-pink-300 w-full"></div>
+        </div>
+
+        <div id="extra-content" class="w-full overflow-hidden rounded-xl">
+            <p class="romantic-font text-3xl text-pink-500">Te amo hoje e sempre!</p>
+        </div>
+
+    </div>
+
+    <!-- Container para os corações flutuantes -->
+    <div id="hearts-container" aria-hidden="true"></div>
+
+    <script>
+       
+        const DATA_INICIO = new Date('2026-02-02');
+        
+       
+        const motivos = [
+                        "Tudo em volta tem me confirmado meu bem... Que eu e você somos coisa de alma - Tim Bernardes",
+                        "Eu troco minha paz por um beijo seu, Eu troco meu destino pra viver o seu Eu troco minha cama pra dormir na sua, Eu troco mil estrelas pra te dar a lua E tudo que você quiser E se você quiser te dou meu sobrenome - Luan Santana",
+                        "Falar que você é linda até seria pleonasmo, no universo um brilho assim é raro, você é um caso sério de amor - Baco Exu do Blues",
+                        "Eu não mudo nada em você, seu jeito de rir, seu jeito de falar, tudo se encaixa no meu mundo - Luan Santana",
+                        "E no meio de tanta gente eu encontrei você, entre tanta gente chata sem nenhuma graça, você veio - Marisa Monte",
+                        "Teu sorriso é um presente que a vida me deu, e eu prometo cuidar dele como se fosse meu - Luan Santana",
+                        "Coisa linda, vou pr'onde você está, não preciso nem levar mala, seu colo é o meu abrigo - Tiago Iorc",
+                        "Pra você guardei o amor que aprendi com os pais, pra você guardei o amor que recebi do vento - Nando Reis",
+                        "Se a gente soubesse o quanto o amor é bom, a gente não perdia tempo, a gente se amava mais - Victor & Leo",
+                        "Eu quero ser o seu primeiro pensamento ao acordar e o último antes de dormir - Luan Santana",
+                        "Você é o meu lugar favorito no mundo, e eu não quero sair daqui nunca mais - Lagum",
+                        "É que eu preciso dizer que eu te amo, te ganhar ou perder sem engano - Jão",
+                        "O meu amor não será passageiro, te amarei de janeiro a janeiro até o mundo acabar - Roberta Campos",
+                        "Você é algo assim, é tudo pra mim, é como um sonho que eu nunca quero acordar - Tim Maia",
+                        "Ainda bem que agora encontrei você, eu realmente não sei o que eu fiz pra merecer você - Marisa Monte",
+                        "Eu te amo e vou gritar pra todo mundo ouvir, que você é a única pessoa que me faz sorrir - Luan Santana",
+                        "Se o mundo acabar hoje, eu quero estar do seu lado, segurando a sua mão - Luan Santana",
+                        "Você é a luz que ilumina o meu caminho, a razão de eu nunca mais me sentir sozinho - Luan Santana",
+                        "Te ver e não te querer é improvável, é impossível, te ter e ter que esquecer é insuportável - Skank",
+                        "O que a gente tem é tão bonito, é tão sincero, que o mundo inteiro deveria saber - Matheus & Kauan",
+                        "Você me faz tão bem, que eu não consigo imaginar minha vida sem você - Melim",
+                        "Dê o seu colo pra mim, que eu te dou o meu, o que é meu é seu, o que é seu é meu - Melim",
+                        "Meu pensamento te segue, minha saudade te persegue, você é o meu destino - Tim Bernardes",
+                        "Te amo mais do que me amo, sei que é cafona, mas você é minha dona - Baco Exu do Blues",
+                        "O universo conspira a nosso favor, a consequência do destino é o amor - Silva",
+                        "Eu topo o que vier, desde que seja com você, em qualquer lugar desse mundo - Matheus & Kauan",
+                        "Você é a minha melhor escolha, todos os dias, em cada segundo da minha vida - Baco Exu do Blues",
+                        "Meu coração está radiante só de pensar em você e no nosso futuro - Tim Bernardes",
+                        "E se for preciso, eu desenho que eu amo você, que eu quero você - Jorge & Mateus",
+                        "Te juro amor eterno e cada dia te amo mais, como se fosse a primeira vez - Henrique & Juliano",
+                        "A gente não precisa de muito pra ser feliz, só de um abraço e do seu sorriso - Luan Santana",
+                        "De todos os loucos do mundo eu quis você, porque a sua loucura combina com a minha - Jão",
+                        "Eu não preciso de muito, só preciso de você aqui do meu lado - Luan Santana",
+                        "Teu sorriso é o meu paraíso particular, onde eu encontro toda a paz que eu preciso - Jão",
+                        "Nossos destinos foram traçados na maternidade, e eu vou te amar pela eternidade - Cazuza",
+                        "Você é a razão da minha felicidade, não diga que eu não sou sua cara-metade - Melim",
+                        "Me namora, pois quando eu saio eu sei que você chora e sente minha falta - Natiruts",
+                        "Eu quero dividir todo o meu amor com você, em cada detalhe do dia - Tim Bernardes",
+                        "Se for preciso, eu pego um barco, eu remo por você até o outro lado do oceano - Rubel",
+                        "Estranho seria se eu não me apaixonasse por você, com esse brilho no olhar - Cássia Eller",
+                        "Fiz uma mágica aí pra gente e some a saudade, só fica o nosso querer - Jorge & Mateus",
+                        "Eu não duvido não, que não foi por acaso, que a vida te colocou no meu caminho - Matheus & Kauan",
+                        "Teu cheiro só tu tem, tua boca só tu tem, e ninguém mais no mundo me faz tão bem - Anavitória",
+                        "Logo eu que nem pensava, eu que nunca esperava, me vi completamente louco por você - Jorge & Mateus",
+                        "Atrás de cada passo meu tem o teu rastro, porque você é minha direção - Anavitória",
+                        "Mete um louco e diz que a gente se encontrou na hora errada, mas eu sei que é agora - Luan Santana",
+                        "Você é o meu crime favorito, aquele que eu cometeria todos os dias - Jão",
+                        "Sua voz no telefone me acalma, mas o seu abraço é o que cura minha alma - Luan Santana",
+                        "Eu sei que vou te amar, por toda a minha vida eu vou te amar - Vinícius de Moraes",
+                        "Amar não é pecado, e se for, eu quero ser o maior pecador do mundo com você - Luan Santana",
+                        "Seu corpo é um museu de grandes novidades e eu quero ser o único visitante - Baco Exu do Blues",
+                        "A gente é tipo sol e lua, o eclipse é o nosso beijo - Luan Santana",
+                        "Eu te amo e nem sei o que isso significa, mas eu sinto que é pra sempre - Tim Bernardes",
+                        "Você é o verso mais bonito que a vida já escreveu no meu papel - Jão",
+                        "Eu quero ser a sua melhor companhia, o seu melhor motivo pra sorrir - Luan Santana",
+                        "Teu abraço tem o cheiro da paz que eu procurei a vida inteira - Anavitória",
+                        "Se a felicidade fosse uma pessoa, com certeza ela teria o seu rosto - Silva",
+                        "Eu trocaria todo o meu tempo por um minuto com você - Luan Santana",
+                        "Você é a rima que faltava na minha poesia, o encaixe perfeito - Tim Bernardes",
+                        "Cê é a resposta pra todas as minhas perguntas sobre o amor - Baco Exu do Blues",
+                        "Eu quero você agora, amanhã e até quando o sol parar de brilhar - Luan Santana",
+                        "Tua risada é a trilha sonora oficial dos meus melhores dias - Jão",
+                        "O que eu sinto por você é maior que qualquer distância no mapa - Luan Santana",
+                        "Você é o meu 'boa noite' favorito, mesmo quando a gente dorme longe - Anavitória",
+                        "Se o amor é um jogo, eu tive a sorte de tirar você na primeira jogada - Luan Santana",
+                        "Sua beleza é um crime que eu faço questão de ser cúmplice - Baco Exu do Blues",
+                        "Eu te amo em cada detalhe, em cada cacho desse seu cabelo - Autoria Própria",
+                        "Você é a paz que eu encontro no meio de todo esse caos do mundo - Tim Bernardes",
+                        "Meu coração bate no ritmo da sua respiração quando a gente tá junto - Luan Santana",
+                        "Eu não quero o mundo, eu só quero o seu mundo - Jão",
+                        "Você é a prova de que Deus caprichou quando resolveu criar o amor - Luan Santana",
+                        "Teu olhar me desmonta e me monta de um jeito que ninguém mais sabe - Liniker",
+                        "Eu queria que o tempo parasse toda vez que eu te vejo sorrir - Tim Bernardes",
+                        "Você é a única notificação que eu faço questão de responder na hora - Autoria Própria",
+                        "Amar você é a coisa mais fácil e mais bonita que eu já fiz - Luan Santana",
+                        "Você é o meu cais, o meu porto, a minha calmaria - Anavitória",
+                        "Eu prefiro mil vezes você, com todos os seus detalhes, do que qualquer outra pessoa - Jão",
+                        "Teu amor me faz sentir que eu posso conquistar o universo inteiro - Luan Santana",
+                        "Você é a melodia que não sai da minha cabeça - Tim Bernardes",
+                        "Eu te amo tanto que chega a doer, mas é uma dor que eu não quero curar - Luan Santana",
+                        "Você é o meu sol em dias de chuva, minha luz no escuro - Silva",
+                        "Cê me faz sentir como se eu tivesse asas, voando alto contigo - Baco Exu do Blues",
+                        "Eu quero envelhecer do seu lado e te contar as mesmas piadas todo dia - Luan Santana",
+                        "Sua pele tem o brilho da noite e o calor do sol - Autoria Própria",
+                        "Você é a melhor parte de mim, a parte que eu mais gosto de cuidar - Tim Bernardes",
+                        "Teu beijo é o vício que eu nunca quero largar - Luan Santana",
+                        "Eu te esperaria por mil anos, se o prêmio fosse um sorriso seu - Jão",
+                        "Você é a minha canção favorita, aquela que eu ouço no repeat - Anavitória",
+                        "Não importa onde eu esteja, meu coração sempre sabe o caminho pra você - Luan Santana",
+                        "Você é o meu presente, o meu futuro e a minha melhor lembrança - Tim Bernardes",
+                        "Eu amo o jeito que você me faz sentir especial sem precisar dizer nada - Luan Santana",
+                        "Cê é o raio de sol que atravessa a minha janela toda manhã - Baco Exu do Blues",
+                        "Eu te amo daqui até Marte, ida e volta, em passos de formiga - Jão",
+                        "Você é a poesia que eu nunca consegui escrever, porque você é perfeita demais - Tim Bernardes",
+                        "Meu plano de vida é simples: eu, você e o nosso pra sempre - Luan Santana",
+                        "Seu sorriso ilumina a cidade inteira, mas brilha mais forte pra mim - Silva",
+                        "Eu sou louco por você e essa é a única loucura que eu aceito ter - Luan Santana",
+                        "Você é o meu refúgio, o lugar onde eu sempre quero voltar - Anavitória",
+                        "Te amaria em outras vidas, em outros mundos, em qualquer situação - Tim Bernardes",
+                        "O seu amor é o meu maior tesouro, e eu vou guardar ele a sete chaves - Luan Santana",
+                        "Cada minuto longe de você é um ano de saudade acumulada - Jão",
+                        "Você é a perfeição em forma de mulher, com o cabelo de mola e a alma de luz - Autoria Própria",
+                        "Eu quero ser o motivo do seu riso mais sincero - Luan Santana",
+                        "Cê é o meu talismã, a sorte grande que eu ganhei da vida - IZA",
+                        "Meu amor por você não tem prazo de validade - Tim Bernardes",
+                        "Você é a dona do meu tempo e do meu pensamento - Luan Santana",
+                        "Eu não preciso de estrelas no céu porque eu tenho o brilho dos seus olhos - Jão",
+                        "Você é o meu equilíbrio no meio da corda bamba - Anavitória",
+                        "Teu carinho é o remédio pra qualquer dia ruim - Luan Santana",
+                        "Eu te amo mais do que as palavras podem descrever - Tim Bernardes",
+                        "Você é a minha música favorita em todas as playlists - Silva",
+                        "Cê é o verso que eu canto baixinho antes de dormir - Baco Exu do Blues",
+                        "Eu quero ser o seu porto seguro pra sempre - Luan Santana",
+                        "Você é a flor mais bonita do meu jardim - Tim Bernardes",
+                        "Teu amor é o que me faz querer ser melhor a cada dia - Luan Santana",
+                        "Eu te amo de um jeito que nem eu mesmo entendo, mas aceito - Jão",
+                        "Você é a minha metade, o meu inteiro, o meu tudo - Anavitória",
+                        "Não existe nada no mundo que eu deseje mais do que você - Luan Santana",
+                        "Você é o meu sonho que se tornou realidade - Tim Bernardes",
+                        "Eu vou te amar até a última batida do meu coração - Luan Santana",
+                        "Seu sorriso é a única luz que eu preciso pra me guiar - Silva",
+                        "Cê é a minha paz em meio a tanto barulho - Baco Exu do Blues",
+                        "Eu quero viver mil anos pra te amar em cada um deles - Luan Santana",
+                        "Você é a pessoa mais incrível que eu já tive a sorte de conhecer - Jão",
+                        "Teu amor é o sol que aquece a minha alma - Tim Bernardes",
+                        "Eu não imagino a minha vida sem o seu 'oi' todo dia - Luan Santana",
+                        "Você é o meu destino final, onde eu sempre quis chegar - Anavitória",
+                        "Eu te amo com toda a força que existe em mim - Luan Santana",
+                        "Você é o meu presente favorito da vida - Tim Bernardes",
+                        "Teu abraço é o único lugar onde o mundo faz sentido - Jão",
+                        "Eu quero ser o seu herói, o seu amor, o seu tudo - Luan Santana",
+                        "Cê é a razão de eu acreditar no amor de novo - Baco Exu do Blues",
+                        "Você é a melodia que embala os meus sonhos - Tim Bernardes",
+                        "Eu te amo mais do que ontem e menos do que amanhã - Luan Santana",
+                        "Você é o meu porto seguro em qualquer tempestade - Silva",
+                        "Teu beijo tem gosto de quero mais e nunca é o bastante - Jão",
+                        "Eu quero passar todos os meus dias ao seu lado - Luan Santana",
+                        "Você é a luz que ilumina os meus dias mais sombrios - Tim Bernardes",
+                        "Eu te amo com cada fibra do meu ser - Luan Santana",
+                        "Você é a melhor coisa que já aconteceu comigo - Anavitória",
+                        "Teu olhar é o meu espelho favorito - Jão",
+                        "Eu quero ser o motivo do seu orgulho - Luan Santana",
+                        "Cê é o meu ponto de paz - Baco Exu do Blues",
+                        "Você é o amor da minha vida, hoje e sempre - Tim Bernardes",
+                        "Eu te amo daqui até o fim dos tempos - Luan Santana",
+                        "Você é a minha inspiração diária - Silva",
+                        "Teu sorriso é a minha maior recompensa - Jão",
+                        "Eu quero construir um futuro lindo com você - Luan Santana",
+                        "Você é a minha alma gêmea, o meu par perfeito - Tim Bernardes",
+                        "Eu te amo além do que a razão pode explicar - Luan Santana",       
+                        "Teu abraço é o nó que eu nunca quero desatar - Liniker",
+                        "Cê é o meu momento favorito, o meu melhor lugar - Luan Santana",
+                        "É que eu te amo e não consigo nada além de te amar - Anavitória",
+                        "Pretinha, o mundo é pequeno demais pra nós dois - Baco Exu do Blues",
+                        "Eu quero ser o seu porto seguro, o seu abrigo - Melim",
+                        "Tudo o que eu fizer, eu vou tentar fazer melhor pra te ver sorrir - Luan Santana",
+                        "Você é a razão da minha felicidade, não diga que eu não sou sua cara-metade - Melim",
+                        "Cê me faz sentir como se eu tivesse asas pra voar - Baco Exu do Blues",
+                        "Eu te amo tanto que chega a doer, mas é uma dor que eu não quero curar - Luan Santana",
+                        "Você é o meu 'bom dia' favorito e o meu 'boa noite' mais sincero - Jão",
+                        "Teu sorriso é o meu paraíso particular - Jão",
+                        "Eu não mudo nada em você, seu jeito de rir é o que me faz te amar - Luan Santana",
+                        "Você é algo assim, é tudo pra mim - Tim Maia",
+                        "A gente se entende sem precisar dizer uma palavra - Tim Bernardes",
+                        "Eu trocaria todo o meu tempo por um minuto com você - Luan Santana",
+                        "Você é a luz que ilumina o meu caminho - Silva",
+                        "Cê é o verso que eu canto baixinho antes de dormir - Baco Exu do Blues",
+                        "Eu te amo daqui até Marte, ida e volta - Jão",
+                        "Você é a melhor parte de mim - Tim Bernardes",
+                        "Teu beijo é o vício que eu nunca quero largar - Luan Santana",
+                        "Você é a minha canção favorita - Anavitória",
+                        "Não importa a distância, meu coração sempre sabe o caminho pra você - Luan Santana",
+                        "Eu amo o jeito que você me faz sentir especial - Ludmilla",
+                        "Cê é o raio de sol que atravessa a minha janela - Marina Sena",
+                        "Eu te amo e vou gritar pra todo mundo ouvir - Luan Santana",
+                        "Você é a poesia que eu nunca consegui escrever - Tim Bernardes",
+                        "Meu plano de vida é simples: eu, você e o nosso pra sempre - Luan Santana",
+                        "Seu sorriso ilumina a cidade inteira - Silva",
+                        "Você é o meu refúgio, o lugar onde eu sempre quero voltar - Anavitória",
+                        "Te amaria em outras vidas, em outros mundos - Tim Bernardes",
+                        "O seu amor é o meu maior tesouro - Luan Santana",
+                        "Cada minuto longe de você é um ano de saudade - Jão",
+                        "Você é a perfeição em forma de mulher - Baco Exu do Blues",
+                        "Eu quero ser o motivo do seu riso mais sincero - Luan Santana",
+                        "Cê é o meu talismã, a sorte grande que eu ganhei - IZA",
+                        "Meu amor por você não tem prazo de validade - Tim Bernardes",
+                        "Você é a dona do meu tempo e do meu pensamento - Luan Santana",
+                        "Eu não preciso de estrelas porque eu tenho o brilho dos seus olhos - Jão",
+                        "Teu carinho é o remédio pra qualquer dia ruim - Luan Santana",
+                        "Eu te amo mais do que as palavras podem descrever - Tim Bernardes",
+                        "Cê é a minha paz em meio a tanto barulho - Baco Exu do Blues",
+                        "Você é a pessoa mais incrível que eu já conheci - Jão",
+                        "Teu amor é o sol que aquece a minha alma - Tim Bernardes",
+                        "Eu não imagino a minha vida sem o seu 'oi' todo dia - Luan Santana",
+                        "Você é o meu destino final, onde eu sempre quis chegar - Anavitória",
+                        "Você é o meu presente favorito da vida - Tim Bernardes",
+                        "Teu abraço é o único lugar onde o mundo faz sentido - Jão",
+                        "Cê é a razão de eu acreditar no amor de novo - Baco Exu do Blues",
+                        "Eu te amo mais do que ontem e menos do que amanhã - Luan Santana",
+                        "Você é o amor da minha vida, hoje e sempre - Tim Bernardes",
+                        "Teu beijo tem gosto de quero mais - Jão",
+                        "Eu quero passar todos os meus dias ao seu lado - Luan Santana",
+                        "Você é a luz que ilumina os meus dias mais sombrios - Tim Bernardes",
+                        "Você é a melhor coisa que já aconteceu comigo - Anavitória",
+                        "Teu olhar é o meu espelho favorito - Jão",
+                        "Cê é o meu ponto de paz - Baco Exu do Blues",
+                        "Eu te amo além do que a razão pode explicar - Luan Santana",
+                        "Seu sorriso é o que me faz seguir em frente - Tim Bernardes",
+                        "Você é o meu motivo pra acreditar no pra sempre - Luan Santana",
+                        "Cada detalhe seu me faz te amar um pouco mais - Jão",
+                        "Eu quero ser o seu melhor amigo e o seu grande amor - Luan Santana",
+                        "Cê é a dona do meu coração e dos meus sonhos - Baco Exu do Blues",
+                        "Você é a melodia que eu quero ouvir pra sempre - Tim Bernardes",
+                        "Teu amor é o maior presente que eu já recebi - Luan Santana",
+                        "Eu te amo com cada batida do meu coração - Jão",
+                        "Você é a minha paz em um mundo de caos - Anavitória",
+                        "Não existe nada no mundo que eu deseje mais que você - Luan Santana",
+                        "Você é a minha alma gêmea, o meu par perfeito - Tim Bernardes",
+                        "Eu te amo daqui até a eternidade - Luan Santana",
+                        "Você é a minha maior inspiração - Silva",
+                        "Teu sorriso é o que ilumina o meu dia - Jão",
+                        "Eu quero construir uma vida inteira com você - Luan Santana",
+                        "Você é a melhor escolha que eu já fiz - Tim Bernardes",
+                        "Teu carinho é o que me faz sentir seguro - Luan Santana",
+                        "Eu te amo mais do que tudo nesse mundo - Jão",
+                        "Você é a minha metade, o meu inteiro - Anavitória",
+                        "Não vejo a hora de te ter nos meus braços de novo - Luan Santana",
+                        "Você é o meu sonho realizado - Tim Bernardes",
+                        "Te amarei de janeiro a janeiro - Roberta Campos",
+                        "Você é a razão do meu sorriso matinal - Luan Santana",
+                        "Teu olhar me diz tudo o que eu preciso saber - Baco Exu do Blues",
+                        "Eu quero ser o seu eterno namorado - Luan Santana",
+                        "Você é a minha estrela guia - Tim Bernardes",
+                        "Teu amor é o que me mantém de pé - Jão",
+                        "Eu te amo com todo o meu ser - Luan Santana",
+                        "Você é o meu porto seguro - Melim",
+                        "Cada segundo com você é um presente - Tim Bernardes",
+                        "Você é o meu grande amor - Luan Santana",
+                        "Teu sorriso é a minha paz - Jão",
+                        "Eu quero viver pra sempre com você - Luan Santana",
+                        "Você é a minha melhor metade - Tim Bernardes",
+                        "Teu abraço é o meu lugar favorito - Anavitória",
+                        "Eu te amo mais que tudo - Luan Santana",
+                        "Você é a minha luz no fim do túnel - Tim Bernardes",
+                        "Teu amor é a minha vida - Jão",
+                        "Eu quero ser o seu único amor - Luan Santana",
+                        "Você é a minha maior alegria - Tim Bernardes",
+                        "Teu olhar me encanta - Luan Santana",
+                        "Eu te amo hoje, amanhã e sempre - Jão",
+                        "Você é o meu tudo - Tim Bernardes",
+                        "Teu carinho me faz tão bem - Luan Santana",
+                        "Eu quero ser o seu pra sempre - Anavitória",
+                        "Você é o meu mundo - Luan Santana",
+                        "Teu sorriso me fascina - Tim Bernardes",
+                        "Eu te amo infinitamente - Jão",
+                        "Você é o meu amor eterno - Luan Santana",
+                        "Teu abraço me conforta - Tim Bernardes",
+                        "Eu quero viver cada dia ao seu lado - Luan Santana",
+                        "Você é a minha razão de viver - Jão",
+                        "Teu amor me completa - Tim Bernardes",
+                        "Eu te amo mais que a mim mesmo - Luan Santana",
+                        "Você é o meu sonho mais bonito - Anavitória",
+                        "Teu olhar me acalma - Jão",
+                        "Eu quero ser o motivo da sua felicidade - Luan Santana",
+                        "Você é a minha vida inteira - Tim Bernardes",
+                        "Teu sorriso me motiva - Luan Santana",
+                        "Eu te amo com toda a minha alma - Jão",
+                        "Você é o meu porto seguro - Tim Bernardes",
+                        "Teu amor é o meu guia - Luan Santana",
+                        "Eu quero ser o seu amor de infância e de velhice - Jão",
+                        "Você é a minha alma gêmea - Tim Bernardes",
+                        "Teu abraço é o meu lar - Luan Santana",
+                        "Eu te amo além da vida - Jão",
+                        "Você é o meu maior orgulho - Tim Bernardes",
+                        "Teu carinho é o meu refúgio - Luan Santana",
+                        "Eu quero passar a eternidade com você - Anavitória",
+                        "Você é a minha luz - Tim Bernardes",
+                        "Teu sorriso é o meu sol - Luan Santana",
+                        "Eu te amo mais que o universo - Jão",
+                        "Você é o meu tudo e mais um pouco - Tim Bernardes",
+                        "Teu amor me faz voar - Luan Santana",
+                        "Eu quero ser o seu melhor presente - Jão",
+                        "Você é a minha felicidade constante - Tim Bernardes",
+                        "Teu olhar é a minha poesia - Luan Santana",
+                        "Eu te amo com todo o meu coração - Jão",
+                        "Você é a minha metade perfeita - Tim Bernardes",
+                        "Teu abraço é a minha cura - Luan Santana",
+                        "Eu quero ser o seu eterno amor - Anavitória",
+                        "Você é o meu mundo inteirinho - Tim Bernardes",
+                        "Teu sorriso é a minha alegria - Luan Santana",
+                        "Eu te amo para sempre - Jão",
+                        "Você é a minha razão de sorrir - Tim Bernardes",
+                        "Teu amor é o meu maior tesouro - Luan Santana",
+                        "Eu quero ser o seu porto de paz - Jão",
+                        "Você é a minha alma, meu bem - Tim Bernardes",
+                        "Teu olhar me diz que é você - Luan Santana",
+                        "Eu te amo em cada detalhe - Jão",
+                        "Você é o meu destino - Tim Bernardes",
+                        "Teu abraço é o meu abrigo seguro - Luan Santana",
+                        "Eu quero ser o seu grande amor - Anavitória",
+                        "Você é a minha melhor parte - Tim Bernardes",
+                        "Teu sorriso me faz feliz - Luan Santana",
+                        "Eu te amo daqui até o céu - Jão",
+                        "Você é a minha vida - Tim Bernardes",
+                        "Teu amor me faz ser melhor - Luan Santana",
+                        "Eu quero ser o seu eterno namorado - Jão",
+                        "Você é a minha estrela - Tim Bernardes",
+                        "Teu olhar me ilumina - Luan Santana",
+                        "Eu te amo com todo o meu ser - Jão",
+                        "Você é o meu tudo - Tim Bernardes",
+                        "Teu abraço me faz sonhar - Luan Santana",
+                        "Eu quero viver ao seu lado - Anavitória",
+                        "Você é o meu amor - Tim Bernardes",
+                        "Teu sorriso me encanta - Luan Santana",
+                        "Eu te amo infinitamente - Jão",
+                        "Você é a minha razão - Tim Bernardes",
+                        "Teu amor me completa - Luan Santana",
+                        "Eu quero ser o seu pra sempre - Jão",
+                        "Você é o meu sonho - Tim Bernardes",
+                        "Teu olhar me acalma - Luan Santana",
+                        "Eu te amo além do tempo - Jão",
+                        "Você é a minha vida inteira - Tim Bernardes",
+                        "Teu abraço é o meu lugar - Luan Santana",
+                        "Eu quero ser o seu amor - Anavitória",
+                        "Você é o meu sol - Tim Bernardes",
+                        "Teu sorriso me guia - Luan Santana",
+                        "Eu te amo mais que tudo - Jão",
+                        "Você é a minha luz - Tim Bernardes",
+                        "Teu amor é a minha paz - Luan Santana",
+                        "Eu quero ser o seu destino - Jão",
+                        "Você é o meu porto - Tim Bernardes",
+                        "Teu abraço me protege - Luan Santana",
+                        "Eu te amo para sempre - Anavitória",
+                        "Você é a minha alma - Tim Bernardes",
+                        "Teu olhar é o meu tudo - Luan Santana",
+                        "Eu te amo em cada segundo - Jão",
+                        "Você é o meu amor eterno - Tim Bernardes",
+                        "Teu sorriso é a minha vida - Luan Santana",
+                        "Eu quero ser o seu porto seguro - Jão",
+                        "Você é a minha melhor metade - Tim Bernardes",
+                        "Teu abraço me faz feliz - Luan Santana",
+                        "Eu te amo com todo o meu coração - Anavitória",
+                        "Você é o meu sonho realizado - Tim Bernardes",
+                        "Teu olhar me faz sonhar - Luan Santana",
+                        "Eu te amo para sempre e mais um dia - Jão"
+        ]; // Fim do seu array de motivos
+
+        function atualizarPagina() {
+            // Calcular diferença em dias usando UTC para evitar issues com timezone/horas
+            const hoje = new Date();
+            const hojeUTC = Date.UTC(hoje.getFullYear(), hoje.getMonth(), hoje.getDate());
+            const inicio = new Date(DATA_INICIO); // cópia para não mutar o original
+            const inicioUTC = Date.UTC(inicio.getFullYear(), inicio.getMonth(), inicio.getDate());
+            const diffDays = Math.floor((hojeUTC - inicioUTC) / (1000 * 60 * 60 * 24));
+            
+            const elDia = document.getElementById('day-number');
+            const elMsg = document.getElementById('daily-message');
+
+            if (diffDays < 0) {
+                elDia.innerText = "Em breve...";
+                elMsg.innerText = "O nosso contador de amor começa em breve! Mal posso esperar. ❤️";
+            } else if (diffDays >= motivos.length) {
+                elDia.innerText = `Dia #${motivos.length}`;
+                elMsg.innerText = "Acabaram os 365 motivos no site, mas meu amor por você se renova e cria motivos novos todos os dias. Te amo!";
+            } else {
+                elDia.innerText = `Dia #${diffDays + 1}`;
+                // mensagem exibida sem aspas extras
+                elMsg.innerText = motivos[diffDays];
+            }
+        }
+
+        atualizarPagina();
+
+        // Atualiza automaticamente à meia-noite local para avançar o dia
+        function agendarRefreshMeiaNoite() {
+            const agora = new Date();
+            const proxMeiaNoite = new Date(agora.getFullYear(), agora.getMonth(), agora.getDate() + 1);
+            const ms = proxMeiaNoite - agora + 1000; // pequeno buffer
+            setTimeout(() => { atualizarPagina(); agendarRefreshMeiaNoite(); }, ms);
+        }
+
+        agendarRefreshMeiaNoite();
+
+        
+        (function() {
+            const container = document.getElementById('hearts-container');
+
+            function criarCoracao() {
+                const el = document.createElement('div');
+                el.className = 'heart';
+                // conteúdo com ícone e nome
+                el.innerHTML = `<span class="icon">❤️</span><span class="name">Anna</span>`;
+
+                const tamanho = 0.9 + Math.random() * 0.6; // escala
+                const left = Math.floor(Math.random() * 80) + 5; // 5% a 85%
+                const dur = 5000 + Math.floor(Math.random() * 4000); // 5s a 9s
+                const delay = Math.floor(Math.random() * 700);
+
+                el.style.left = left + 'vw';
+                el.style.fontSize = (14 * tamanho) + 'px';
+                el.style.padding = (8 * tamanho) + 'px ' + (12 * tamanho) + 'px';
+                el.style.opacity = '0';
+                el.style.animation = `floatUp ${dur}ms linear ${delay}ms forwards`;
+                // leve rotação inicial aleatória
+                el.style.transform = `translateY(0) rotate(${(Math.random()*30-15)}deg)`;
+
+                container.appendChild(el);
+
+                // remover depois da animação
+                setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, dur + delay + 200);
+            }
+
+            // criar alguns corações iniciais
+            for (let i=0; i<6; i++) {
+                setTimeout(criarCoracao, i * 300);
+            }
+
+            // criar corações periodicamente
+            const intervalo = setInterval(criarCoracao, 900);
+
+            // opcional: parar quando sair da página (boa prática)
+            window.addEventListener('beforeunload', () => clearInterval(intervalo));
+        })();
+
+    </script>
+</body>
+</html>
